@@ -1,0 +1,33 @@
+import { getApps, initializeApp } from "firebase-admin/app";
+import { onRequest } from "firebase-functions/v2/https";
+
+if (getApps().length === 0) {
+  initializeApp();
+}
+
+export interface HealthRequest {
+  method: string;
+}
+
+export interface HealthResponse {
+  status: (code: number) => HealthResponse;
+  json: (body: Record<string, unknown>) => void;
+}
+
+/**
+ * Handles liveness checks without logging or exposing environment secrets or PII.
+ */
+export function healthHandler(req: HealthRequest, res: HealthResponse): void {
+  if (req.method !== "GET") {
+    res.status(405).json({ error: "Method Not Allowed" });
+    return;
+  }
+
+  res.status(200).json({
+    status: "ok",
+    service: "get-local-address-functions",
+    timestamp: new Date().toISOString(),
+  });
+}
+
+export const health = onRequest(healthHandler);

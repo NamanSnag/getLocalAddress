@@ -1,0 +1,32 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.env.local
+.runtimeconfig.json
+
+# Node / Next.js / Firebase Cloud Functions
+node_modules/
+.next/
+out/
+dist/
+lib/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Service accounts & credentials (never commit)
+*service-account*.json
+serviceAccountKey.json
+
+# OS / IDE
+.DS_Store
+*.swp

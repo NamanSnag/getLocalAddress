@@ -1,0 +1,14 @@
+{
+  "name": "get-local-address",
+  "private": true,
+  "scripts": {
+    "emulators": "firebase emulators:start",
+    "typecheck": "npm --prefix functions run typecheck && npm --prefix frontend run typecheck",
+    "lint": "npm --prefix functions run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix functions test && npm --prefix frontend test",
+    "build": "npm --prefix functions run build && npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.34.0"
+  }
+}

@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Day 1 baseline: fail closed until collection rules and auth claims are defined.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
