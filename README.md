@@ -5,8 +5,8 @@ Customer registration, Razorpay payment verification, Mumbai local address assig
 ## Monorepo Layout
 
 - `frontend/` — **Next.js (App Router) + TypeScript + Tailwind CSS + Vitest** web application (target host: Firebase App Hosting)
-- `functions/` — **Firebase Cloud Functions (2nd gen TypeScript, Node 22 engine target) + Vitest** backend endpoints (`health` liveness endpoint initialized)
-- `firebase.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json` — Firebase Emulator Suite & default-deny Firestore rules baseline (`demo-get-local-address` placeholder)
+- `functions/` — **Firebase Cloud Functions (2nd gen TypeScript, Node 22 engine target) + Vitest** backend endpoints (`health`, `createRegistration`, `getRegistrationStatus`, `createRazorpayOrder`, `verifyRazorpayPayment`, `razorpayWebhook`)
+- `firebase.json`, `firebase.test.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json` — Firebase config (linked to `learner-4bc35`), fail-closed Firestore rules, and emulator/test ports
 - `docs/` — Project & AI workflow documentation:
   - [Product Scope & Dependencies](docs/PRODUCT.md)
   - [System Architecture](docs/ARCHITECTURE.md)
@@ -20,12 +20,13 @@ Customer registration, Razorpay payment verification, Mumbai local address assig
 
 1. Configure environment variables from templates (never commit `.env*` files):
    - Copy `frontend/.env.example` to `frontend/.env.local` (public `NEXT_PUBLIC_*` Firebase web config only).
-   - Copy `functions/.env.example` to `functions/.env` (server-only config; Razorpay keys are unused until Day 4–5).
+   - Copy `functions/.env.example` to `functions/.env` (server-only config including `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `MUMBAI_HUB_ADDRESS`).
 2. Run monorepo verification from the repository root:
    - `npm run typecheck`
    - `npm run lint`
    - `npm run build`
    - `npm test`
-3. Start local Firebase Emulators (downloads emulator binaries on first online run; requires Java):
+   - `npm run test:emulator` (runs live Firestore Emulator store, transaction, and `firestore.rules` integration tests; requires Java)
+3. Start local Firebase Emulators:
    - `npm run emulators`
-4. Confirm pending Day 2+ inputs listed in [docs/PRODUCT.md](docs/PRODUCT.md) before planning Day 2–3 registration features.
+4. Confirm pending Day 7 / production inputs listed in [docs/PRODUCT.md](docs/PRODUCT.md) (Razorpay live/test keys, custom domain/DNS, Blaze billing) before deployment.

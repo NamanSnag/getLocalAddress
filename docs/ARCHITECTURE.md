@@ -2,7 +2,7 @@
 
 ## Current Repository State
 
-- **Phase:** Phase 1 Day 1–5 complete (`docs/handoffs/phase1-project-setup/`, `docs/handoffs/phase1-registration/`, `docs/handoffs/phase1-razorpay-payments/`); Day 6–7 emulator/Razorpay integration testing, App Hosting deployment, and Phase 2 operations not yet implemented.
+- **Phase:** Phase 1 Day 1–6 complete (`docs/handoffs/phase1-project-setup/`, `docs/handoffs/phase1-registration/`, `docs/handoffs/phase1-razorpay-payments/`, `docs/handoffs/phase1-integration-testing/`); Day 7 production deployment (`apphosting.yaml`, `firebase deploy`, custom domain/DNS) and Phase 2 operations not yet implemented.
 - **Configured Setup:** Root Firebase config (`firebase.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`, `firestore.indexes.json`, root `package.json`), `frontend/` (Next.js App Router `/`, `/register`, `/status`, `/status/[id]`, Razorpay Checkout UI, Tailwind CSS, Vitest), `functions/` (2nd-gen TypeScript Cloud Functions `health`, `createRegistration`, `getRegistrationStatus`, `createRazorpayOrder`, `verifyRazorpayPayment`, `razorpayWebhook`, Vitest), `AGENTS.md`, `GEMINI.md`, `.agents/`, `docs/`, `.gitignore`.
 
 ## Technology Stack
@@ -30,6 +30,7 @@ get-local-address/
 │   ├── src/                    # index.ts (`health`, registration & Razorpay endpoints), handlers, validation, types
 │   └── tests/                  # Vitest tests (health, registrationValidation, registrationHandlers, paymentHandlers)
 ├── firebase.json               # Functions, Firestore rules/indexes, and Emulator Suite config
+├── firebase.test.json          # Isolated Firestore Emulator test ports (`127.0.0.1:8189`) for `npm run test:emulator`
 ├── .firebaserc                 # Linked Firebase project (`learner-4bc35`)
 ├── firestore.rules             # Default-deny baseline (`allow read, write: if false;`)
 ├── firestore.indexes.json      # Empty baseline index configuration
@@ -66,3 +67,4 @@ Per specification Section 8:
 | 2026-12-19 | Scaffolded Phase 1 Day 1 monorepo (`frontend/`, `functions/`, `firebase.json`, `.firebaserc`, default-deny `firestore.rules`, `health` endpoint) | `docs/handoffs/phase1-project-setup/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (6/6), and read-only review (`Approved`); live emulator JAR download pending online run |
 | 2026-12-26 | Linked Firebase project `learner-4bc35` + Web App; implemented Phase 1 Day 2–3 website (`/`, `/register`, `/status`, `/status/[id]`), mirrored validation, and `createRegistration` / `getRegistrationStatus` writing to `registrations/{registrationId}` | `docs/handoffs/phase1-registration/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (`18/18` functions, `12/12` frontend), and review (`Approved`); live emulator smoke check pending online run |
 | 2026-12-26 | Implemented Phase 1 Day 4–5 Razorpay workflow (`createRazorpayOrder`, `verifyRazorpayPayment`, raw-body `razorpayWebhook` with `processed_webhooks` + `razorpay_orders` lookup), confirmed `₹499 + 18% GST = ₹588.82` pricing, and Mumbai address activation (`Suite GLA-XXXXXXXX`) | `docs/handoffs/phase1-razorpay-payments/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (`30/30` functions, `15/15` frontend), and review (`Approved`); Day 6 live emulator & Razorpay Test Mode check pending |
+| 2026-12-26 | Added Phase 1 Day 6 integration suites (`functions/tests/emulator/` via `firebase.test.json` + `@firebase/rules-unit-testing`, and `frontend/tests/` React DOM tests via `@testing-library/react` + `jsdom`) | `docs/handoffs/phase1-integration-testing/PLAN.md` | Verified `58/58` tests passing (`30` backend unit, `23` frontend unit/DOM, `5` live Firestore Emulator/rules) and review (`Approved`) |
