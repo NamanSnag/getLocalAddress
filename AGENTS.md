@@ -11,7 +11,7 @@
 - **Milestones & progress**: [docs/ROADMAP.md](docs/ROADMAP.md)
 - **Multi-agent workflow & handoffs**: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 
-*Current state:* Phase 1 Day 1 monorepo foundation (`frontend/`, `functions/`, `firebase.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json`) is initialized; Day 2+ registration UI, payment flows, and Phase 2 operations are not implemented yet. Never invent files, Firebase rules, environment secrets, or deployed URLs that do not exist in the repository.
+*Current state:* Phase 1 Day 1–3 foundation (`frontend/` landing/register/status pages, `functions/` `health`/`createRegistration`/`getRegistrationStatus`, `firebase.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`) is implemented; Day 4–5 Razorpay payment flows and Phase 2 operations are not implemented yet. Never invent files, Firebase rules, environment secrets, or deployed URLs that do not exist in the repository.
 
 ## 2. Core Coding Principles (Karpathy-Inspired)
 

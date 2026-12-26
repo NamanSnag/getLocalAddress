@@ -1,5 +1,9 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { onRequest } from "firebase-functions/v2/https";
+import {
+  createRegistrationHandler,
+  getRegistrationStatusHandler,
+} from "./registrationHandlers";
 
 if (getApps().length === 0) {
   initializeApp();
@@ -31,3 +35,5 @@ export function healthHandler(req: HealthRequest, res: HealthResponse): void {
 }
 
 export const health = onRequest(healthHandler);
+export const createRegistration = onRequest(createRegistrationHandler());
+export const getRegistrationStatus = onRequest(getRegistrationStatusHandler());

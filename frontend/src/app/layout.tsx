@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Get Local Address",
-  description:
-    "Online registration and Mumbai local delivery address service.",
+  title: {
+    default: SITE_CONFIG.brandName,
+    template: `%s | ${SITE_CONFIG.brandName}`,
+  },
+  description: SITE_CONFIG.tagline,
 };
 
 export default function RootLayout({
@@ -15,8 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        {children}
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

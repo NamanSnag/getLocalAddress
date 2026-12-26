@@ -2,8 +2,8 @@
 
 ## Current Repository State
 
-- **Phase:** Phase 1 Day 1 monorepo & Firebase foundation complete (`docs/handoffs/phase1-project-setup/`); Day 2+ registration UI, Razorpay checkout/webhooks, and Phase 2 operations not yet implemented.
-- **Configured Setup:** Root Firebase config (`firebase.json`, `.firebaserc` placeholder `demo-get-local-address`, default-deny `firestore.rules`, `firestore.indexes.json`, root `package.json`), `frontend/` (Next.js App Router + TypeScript + Tailwind CSS + Vitest), `functions/` (2nd-gen TypeScript Cloud Functions + Vitest with `health` `onRequest` endpoint), `AGENTS.md`, `GEMINI.md`, `.agents/`, `docs/`, `.gitignore`.
+- **Phase:** Phase 1 Day 1–3 complete (`docs/handoffs/phase1-project-setup/`, `docs/handoffs/phase1-registration/`); Day 4–5 Razorpay checkout/webhooks, Day 7 deployment, and Phase 2 operations not yet implemented.
+- **Configured Setup:** Root Firebase config (`firebase.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`, `firestore.indexes.json`, root `package.json`), `frontend/` (Next.js App Router `/`, `/register`, `/status`, `/status/[id]`, Tailwind CSS, Vitest), `functions/` (2nd-gen TypeScript Cloud Functions `health`, `createRegistration`, `getRegistrationStatus`, Vitest), `AGENTS.md`, `GEMINI.md`, `.agents/`, `docs/`, `.gitignore`.
 
 ## Technology Stack
 
@@ -22,18 +22,19 @@
 ```text
 get-local-address/
 ├── frontend/                   # Next.js App Router + TypeScript + Tailwind CSS + Vitest
-│   ├── src/app/                # Layout, Tailwind CSS entrypoint, Day 1 placeholder home page
-│   ├── src/lib/firebase.ts     # Public NEXT_PUBLIC_FIREBASE_* config reader & lazy FirebaseApp init
-│   └── tests/firebase.test.ts  # Vitest unit tests for public Firebase config & emulator toggle
+│   ├── src/app/                # Layout, Tailwind CSS, landing (`/`), `/register`, `/status`, `/status/[id]`
+│   ├── src/components/         # SiteHeader, SiteFooter, RegistrationForm, StatusCard, StatusDetailClient
+│   ├── src/lib/                # firebase.ts, siteConfig.ts, mirrored registrationValidation.ts, registrationApi.ts
+│   └── tests/                  # Vitest tests (firebase, siteConfig, registrationValidation, registrationApi)
 ├── functions/                  # Firebase Cloud Functions 2nd gen (TypeScript, Node 22 engine target) + Vitest
-│   ├── src/index.ts            # Guarded firebase-admin init + PII-safe `health` onRequest handler
-│   └── tests/health.test.ts    # Vitest unit tests for `healthHandler`
+│   ├── src/                    # index.ts (`health`, `createRegistration`, `getRegistrationStatus`), handlers, validation, types
+│   └── tests/                  # Vitest tests (health, registrationValidation, registrationHandlers)
 ├── firebase.json               # Functions, Firestore rules/indexes, and Emulator Suite config
-├── .firebaserc                 # Placeholder project ID (`demo-get-local-address`)
+├── .firebaserc                 # Linked Firebase project (`learner-4bc35`)
 ├── firestore.rules             # Default-deny baseline (`allow read, write: if false;`)
 ├── firestore.indexes.json      # Empty baseline index configuration
 ├── package.json                # Local `firebase-tools` devDependency & monorepo check scripts
-├── docs/                       # Product, Architecture, Roadmap, Workflow & Feature Handoffs (`docs/handoffs/`)
+├── docs/                       # Product, Architecture, Roadmap, Setup Guide, Workflow & Handoffs (`docs/handoffs/`)
 └── .agents/                    # Antigravity custom agents & skills
 ```
 
@@ -63,3 +64,4 @@ Per specification Section 8:
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | Initialized Get Local Address AI workflow & baseline architecture from Technical Scope PDF | Setup | Monorepo template (`frontend/` and `functions/` not yet created) |
 | 2026-12-19 | Scaffolded Phase 1 Day 1 monorepo (`frontend/`, `functions/`, `firebase.json`, `.firebaserc`, default-deny `firestore.rules`, `health` endpoint) | `docs/handoffs/phase1-project-setup/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (6/6), and read-only review (`Approved`); live emulator JAR download pending online run |
+| 2026-12-26 | Linked Firebase project `learner-4bc35` + Web App; implemented Phase 1 Day 2–3 website (`/`, `/register`, `/status`, `/status/[id]`), mirrored validation, and `createRegistration` / `getRegistrationStatus` writing to `registrations/{registrationId}` | `docs/handoffs/phase1-registration/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (`18/18` functions, `12/12` frontend), and review (`Approved`); live emulator smoke check pending online run |
