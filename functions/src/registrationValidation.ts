@@ -2,6 +2,7 @@ import type {
   FieldErrors,
   RegistrationInput,
   StatusLookupInput,
+  VerifyPaymentInput,
 } from "./registrationTypes";
 
 const ALLOWED_REGISTRATION_KEYS = new Set([
@@ -13,10 +14,20 @@ const ALLOWED_REGISTRATION_KEYS = new Set([
 
 const ALLOWED_STATUS_LOOKUP_KEYS = new Set(["registrationId", "statusToken"]);
 
+const ALLOWED_VERIFY_PAYMENT_KEYS = new Set([
+  "registrationId",
+  "statusToken",
+  "razorpay_order_id",
+  "razorpay_payment_id",
+  "razorpay_signature",
+]);
+
 export const REGISTRATION_ID_REGEX =
   /^GLA-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const RAZORPAY_ID_REGEX = /^[A-Za-z0-9_]{6,64}$/;
+const HEX_SHA256_REGEX = /^[a-f0-9]{64}$/i;
 
 export type ValidationResult<T> =
   | { ok: true; data: T }
@@ -173,6 +184,88 @@ export function validateStatusLookupInput(
     data: {
       registrationId,
       statusToken,
+    },
+  };
+}
+
+export function validateVerifyPaymentInput(
+  payload: unknown
+): ValidationResult<VerifyPaymentInput> {
+  if (!isPlainObject(payload)) {
+    return {
+      ok: false,
+      error: "Request body must be a JSON object.",
+      fieldErrors: {},
+    };
+  }
+
+  for (const key of Object.keys(payload)) {
+    if (!ALLOWED_VERIFY_PAYMENT_KEYS.has(key)) {
+      return {
+        ok: false,
+        error: `Unexpected field "${key}" in request.`,
+        fieldErrors: {},
+      };
+    }
+  }
+
+  const fieldErrors: FieldErrors = {};
+
+  const registrationId =
+    typeof payload.registrationId === "string"
+      ? payload.registrationId.trim().toUpperCase()
+      : "";
+  if (!REGISTRATION_ID_REGEX.test(registrationId)) {
+    fieldErrors.registrationId =
+      "Enter a valid Registration ID (e.g. GLA-ABCD2345).";
+  }
+
+  const statusToken =
+    typeof payload.statusToken === "string" ? payload.statusToken.trim() : "";
+  if (statusToken.length < 16 || statusToken.length > 256) {
+    fieldErrors.statusToken = "Enter a valid status access token.";
+  }
+
+  const razorpayOrderId =
+    typeof payload.razorpay_order_id === "string"
+      ? payload.razorpay_order_id.trim()
+      : "";
+  if (!RAZORPAY_ID_REGEX.test(razorpayOrderId)) {
+    fieldErrors.razorpay_order_id = "Invalid Razorpay order ID.";
+  }
+
+  const razorpayPaymentId =
+    typeof payload.razorpay_payment_id === "string"
+      ? payload.razorpay_payment_id.trim()
+      : "";
+  if (!RAZORPAY_ID_REGEX.test(razorpayPaymentId)) {
+    fieldErrors.razorpay_payment_id = "Invalid Razorpay payment ID.";
+  }
+
+  const razorpaySignature =
+    typeof payload.razorpay_signature === "string"
+      ? payload.razorpay_signature.trim()
+      : "";
+  if (!HEX_SHA256_REGEX.test(razorpaySignature)) {
+    fieldErrors.razorpay_signature = "Invalid Razorpay signature.";
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      ok: false,
+      error: "Invalid payment verification payload.",
+      fieldErrors,
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      registrationId,
+      statusToken,
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+      razorpay_signature: razorpaySignature.toLowerCase(),
     },
   };
 }

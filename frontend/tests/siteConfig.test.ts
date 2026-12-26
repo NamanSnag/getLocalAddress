@@ -1,27 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
   formatInrFromPaise,
-  getPlaceholderPricing,
+  getRegistrationPricing,
   SITE_CONFIG,
 } from "../src/lib/siteConfig";
 
 describe("siteConfig", () => {
-  it("computes placeholder GST and total in paise matching the backend formula", () => {
-    const pricing = getPlaceholderPricing(99900, 18);
+  it("computes ₹499 + 18% GST in paise matching the backend formula", () => {
+    const pricing = getRegistrationPricing();
     expect(pricing).toEqual({
       currency: "INR",
-      baseAmountPaise: 99900,
+      baseAmountPaise: 49900,
       gstPercent: 18,
-      gstAmountPaise: 17982,
-      totalAmountPaise: 117882,
-      isPlaceholder: true,
+      gstAmountPaise: 8982,
+      totalAmountPaise: 58882,
+      isPlaceholder: false,
     });
   });
 
   it("formats INR values cleanly from paise", () => {
-    expect(formatInrFromPaise(99900)).toBe("₹999");
-    expect(formatInrFromPaise(17982)).toBe("₹179.82");
-    expect(formatInrFromPaise(117882)).toBe("₹1,178.82");
+    expect(formatInrFromPaise(49900)).toBe("₹499");
+    expect(formatInrFromPaise(8982)).toBe("₹89.82");
+    expect(formatInrFromPaise(58882)).toBe("₹588.82");
     expect(SITE_CONFIG.mumbaiHubPlaceholder.isPlaceholder).toBe(true);
   });
 });

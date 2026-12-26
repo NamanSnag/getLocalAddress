@@ -1,8 +1,8 @@
 # Get Local Address — Roadmap & Progress
 
 ## Current Phase
-- **Phase 1 — Day 2 & Day 3: Website Structure, Registration Form & Firestore Backend** — *Done* (awaiting Step 9 final sign-off; live emulator smoke check pending online run)
-- **Next Milestone:** Plan Phase 1 Day 4–5 (`Razorpay Order Creation, Checkout Integration, HMAC Verification & Webhooks`) once Razorpay test keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), final registration fee/GST, and Mumbai address format are confirmed.
+- **Phase 1 — Day 4 & Day 5: Razorpay Order Creation, Checkout, HMAC Verification & Webhooks** — *Done* (awaiting Step 9 final sign-off)
+- **Next Milestone:** Plan Phase 1 Day 6 (`Integration Testing & Bug Fixing` across Firebase Emulator Suite & Razorpay Test Mode) and Day 7 (`Production Deployment` — Blaze plan, `apphosting.yaml`, custom domain/DNS).
 
 ## Phase 1 — Initial Product Launch (Target: 7 Working Days)
 
@@ -12,8 +12,8 @@
 | Project Setup, Firebase Config & Monorepo Scaffold | Done | Day 1 | `docs/handoffs/phase1-project-setup/` — Next.js + Tailwind (`frontend/`), 2nd-gen Cloud Functions (`functions/`), `firebase.json`, default-deny `firestore.rules` |
 | Website Structure & Registration Form | Done | Day 2 | `docs/handoffs/phase1-registration/` — Responsive `/`, `/register`, `/status`, `/status/[id]` + mirrored validation |
 | Backend Functions & Firestore Integration | Done | Day 3 | `docs/handoffs/phase1-registration/` — `createRegistration` & `getRegistrationStatus` (`registrations/{id}`), SHA-256 `statusTokenHash`, sanitized DTO |
-| Razorpay Order Creation & Checkout Integration | Not started | Day 4 | Server order creation + frontend Checkout integration |
-| Payment Verification & Webhook Integration | Not started | Day 5 | Server-side HMAC verification, idempotent webhooks, Mumbai address activation |
+| Razorpay Order Creation & Checkout Integration | Done | Day 4 | `docs/handoffs/phase1-razorpay-payments/` — `createRazorpayOrder`, `₹499 + 18% GST` (`₹588.82`), `checkout.js` modal integration |
+| Payment Verification & Webhook Integration | Done | Day 5 | `docs/handoffs/phase1-razorpay-payments/` — `verifyRazorpayPayment`, raw-body `razorpayWebhook`, `processed_webhooks` idempotency, `Suite GLA-XXXXXXXX` activation |
 | Integration Testing & Bug Fixing | Not started | Day 6 | Form, Firestore, payment success/fail, duplicate webhook tests |
 | Production Deployment & Final Testing | Not started | Day 7 | Firebase App Hosting + Cloud Functions + production verification |
 
@@ -32,3 +32,4 @@
 - **2026-12-19 — Phase 0 (`workflow-setup`)**: Initialized **Get Local Address** AI workflow, domain security/payment rules, docs (`PRODUCT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `WORKFLOW.md`), and custom `.agents/` roles & skills from Technical Scope & Development Plan PDF.
 - **2026-12-19 — Phase 1 Day 1 (`phase1-project-setup`)**: Scaffolded independent `frontend/` (Next.js App Router, TypeScript, Tailwind CSS, Vitest) and `functions/` (2nd-gen TypeScript Cloud Functions, Node 22 target, `health` endpoint, Vitest), root Firebase/Emulator config (`.firebaserc` placeholder `demo-get-local-address`, `firebase.json`, default-deny `firestore.rules`, `firestore.indexes.json`). Verified `typecheck`, `lint`, `build`, and 6/6 unit tests; review `Approved`.
 - **2026-12-26 — Phase 1 Day 2–3 (`phase1-registration`)**: Linked Firebase project `learner-4bc35` + Web App (`Get Local Address Web`) and wrote [FIREBASE_SETUP.md](FIREBASE_SETUP.md); implemented responsive Next.js routes (`/`, `/register`, `/status`, `/status/[id]`), mirrored validation, and `createRegistration` / `getRegistrationStatus` Cloud Functions with SHA-256 `statusTokenHash` + `timingSafeEqual` and sanitized responses. Verified `typecheck`, `lint`, `build`, and 30/30 unit tests; review `Approved`.
+- **2026-12-26 — Phase 1 Day 4–5 (`phase1-razorpay-payments`)**: Updated pricing to `₹499 + 18% GST = ₹588.82`; implemented `createRazorpayOrder`, `verifyRazorpayPayment`, raw-body idempotent `razorpayWebhook` (`processed_webhooks`, `razorpay_orders`), Mumbai address activation (`Suite GLA-XXXXXXXX`), and frontend Checkout/Copy UI. Verified `typecheck`, `lint`, `build`, and 45/45 unit tests; review `Approved`.

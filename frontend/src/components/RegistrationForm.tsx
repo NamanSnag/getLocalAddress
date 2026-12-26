@@ -367,7 +367,7 @@ export function RegistrationForm() {
         disabled={isSubmitting}
         className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Creating Registration..." : "Continue to Registration Status"}
+        {isSubmitting ? "Creating Registration..." : "Continue to Payment"}
       </button>
     </form>
   );

@@ -1,17 +1,87 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
 import type { SanitizedRegistrationStatus } from "@/lib/registrationApi";
 import { formatInrFromPaise } from "@/lib/siteConfig";
 
 interface StatusCardProps {
   registration: SanitizedRegistrationStatus;
   statusToken?: string | null;
+  isPaying?: boolean;
+  paymentFeedback?: { type: "error" | "info"; message: string } | null;
+  onStartPayment?: () => void;
 }
 
 function formatLabel(value: string): string {
   return value.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
-export function StatusCard({ registration, statusToken }: StatusCardProps) {
+function getBadgeStyle(status: string): string {
+  if (status === "paid" || status === "active") {
+    return "bg-emerald-100 text-emerald-900";
+  }
+  if (status === "failed") {
+    return "bg-rose-100 text-rose-900";
+  }
+  return "bg-amber-100 text-amber-900";
+}
+
+export function StatusCard({
+  registration,
+  statusToken,
+  isPaying = false,
+  paymentFeedback = null,
+  onStartPayment,
+}: StatusCardProps) {
+  const addressId = useId();
+  const [copyMessage, setCopyMessage] = useState("");
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastCopyMessageRef = useRef("");
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopyAddress() {
+    if (!registration.mumbaiAddress) {
+      return;
+    }
+
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+
+    let nextMessage = "Copied";
+    try {
+      await navigator.clipboard.writeText(registration.mumbaiAddress);
+    } catch {
+      nextMessage = "Copy failed";
+    }
+
+    if (nextMessage === lastCopyMessageRef.current) {
+      nextMessage += "\u00A0";
+    }
+    lastCopyMessageRef.current = nextMessage;
+    setCopyMessage(nextMessage);
+
+    copyTimerRef.current = setTimeout(() => {
+      setCopyMessage("");
+    }, 2000);
+  }
+
+  const totalFormatted = formatInrFromPaise(
+    registration.pricing.totalAmountPaise
+  );
+  const isPaidAndActive =
+    registration.paymentStatus === "paid" &&
+    registration.addressStatus === "active" &&
+    Boolean(registration.mumbaiAddress);
+
   return (
     <section
       aria-labelledby="status-summary-heading"
@@ -33,14 +103,20 @@ export function StatusCard({ registration, statusToken }: StatusCardProps) {
           </p>
         </div>
 
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
+        <span
+          className={`rounded-full px-3 py-1 text-sm font-semibold ${getBadgeStyle(
+            registration.registrationStatus
+          )}`}
+        >
           {formatLabel(registration.registrationStatus)}
         </span>
       </div>
 
       {statusToken ? (
         <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
-          <p className="font-semibold">Save your Registration ID &amp; Access Token</p>
+          <p className="font-semibold">
+            Save your Registration ID &amp; Access Token
+          </p>
           <p className="mt-1 text-xs text-sky-900">
             Keep these details private to check your status later on{" "}
             <Link href="/status" className="underline">
@@ -53,6 +129,87 @@ export function StatusCard({ registration, statusToken }: StatusCardProps) {
           </p>
         </div>
       ) : null}
+
+      {isPaidAndActive ? (
+        <div className="space-y-3 rounded-xl border border-emerald-300 bg-emerald-50 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+                Active Mumbai Delivery Address
+              </p>
+              <p
+                id={addressId}
+                className="mt-1 text-base font-semibold text-slate-900"
+              >
+                {registration.mumbaiAddress}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
+              >
+                Copy Address
+              </button>
+              <span
+                role="status"
+                className="min-w-14 text-xs font-semibold text-emerald-900"
+              >
+                {copyMessage}
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-emerald-900">
+            Use this exact suite code and Mumbai address when placing orders for
+            receiving at the hub.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              Complete Payment to Activate Mumbai Address
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Pay {totalFormatted} securely via Razorpay. Your Mumbai delivery
+              address activates automatically once our server verifies the
+              payment signature.
+            </p>
+          </div>
+
+          <div aria-live="polite">
+            {paymentFeedback ? (
+              <div
+                role={paymentFeedback.type === "error" ? "alert" : "status"}
+                className={`rounded-lg border px-4 py-3 text-sm font-medium ${
+                  paymentFeedback.type === "error"
+                    ? "border-rose-300 bg-rose-50 text-rose-900"
+                    : "border-amber-300 bg-amber-50 text-amber-950"
+                }`}
+              >
+                {paymentFeedback.message}
+              </div>
+            ) : null}
+          </div>
+
+          {onStartPayment && statusToken ? (
+            <button
+              type="button"
+              disabled={isPaying}
+              onClick={onStartPayment}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              {isPaying
+                ? "Processing Payment..."
+                : registration.paymentStatus === "failed"
+                  ? `Retry Payment (${totalFormatted})`
+                  : `Pay ${totalFormatted} & Activate Address`}
+            </button>
+          ) : null}
+        </div>
+      )}
 
       <dl className="grid gap-4 text-sm sm:grid-cols-2">
         <div className="rounded-xl border border-slate-200 p-4">
@@ -79,11 +236,11 @@ export function StatusCard({ registration, statusToken }: StatusCardProps) {
 
         <div className="rounded-xl border border-slate-200 p-4">
           <dt className="text-xs font-medium uppercase text-slate-500">
-            Fee Estimate{" "}
-            {registration.pricing.isPlaceholder ? "(Placeholder)" : ""}
+            Registration Fee
+            {registration.pricing.isPlaceholder ? " (Provisional)" : ""}
           </dt>
           <dd className="mt-1 font-semibold text-slate-900">
-            {formatInrFromPaise(registration.pricing.totalAmountPaise)}
+            {totalFormatted}
           </dd>
           <dd className="mt-0.5 text-xs text-slate-600">
             Base {formatInrFromPaise(registration.pricing.baseAmountPaise)} +{" "}
@@ -102,17 +259,6 @@ export function StatusCard({ registration, statusToken }: StatusCardProps) {
           </dd>
         </div>
       </dl>
-
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-        <p className="font-semibold text-slate-900">
-          Next Step: Razorpay Checkout (Phase 1 Day 4–5)
-        </p>
-        <p className="mt-1">
-          Online payment checkout and server-side HMAC verification will be
-          enabled here next. Once payment is verified, your active Mumbai
-          delivery address will appear automatically.
-        </p>
-      </div>
     </section>
   );
 }

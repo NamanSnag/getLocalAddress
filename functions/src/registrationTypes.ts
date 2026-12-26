@@ -1,6 +1,7 @@
-export type RegistrationStatus = "pending_payment";
-export type PaymentStatus = "unpaid";
-export type AddressStatus = "pending_activation";
+export type RegistrationStatus = "pending_payment" | "paid";
+export type PaymentStatus = "unpaid" | "failed" | "paid";
+export type AddressStatus = "pending_activation" | "active";
+export type PaymentVerificationSource = "checkout_hmac" | "webhook";
 
 export interface RegistrationInput {
   fullName: string;
@@ -14,13 +15,21 @@ export interface StatusLookupInput {
   statusToken: string;
 }
 
+export interface VerifyPaymentInput {
+  registrationId: string;
+  statusToken: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
 export interface PricingSnapshot {
   currency: "INR";
   baseAmountPaise: number;
   gstPercent: number;
   gstAmountPaise: number;
   totalAmountPaise: number;
-  isPlaceholder: true;
+  isPlaceholder: boolean;
 }
 
 export interface RegistrationRecord {
@@ -37,6 +46,10 @@ export interface RegistrationRecord {
   source: "web_guest";
   createdAt: string | null;
   updatedAt: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  paymentVerifiedVia?: PaymentVerificationSource | null;
+  paidAt?: string | null;
   mumbaiAddress?: string | null;
 }
 
@@ -50,6 +63,7 @@ export interface SanitizedRegistrationStatus {
   addressStatus: string;
   pricing: PricingSnapshot;
   mumbaiAddress: string | null;
+  paidAt?: string | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
@@ -60,6 +74,9 @@ export type ValidationField =
   | "phone"
   | "notes"
   | "registrationId"
-  | "statusToken";
+  | "statusToken"
+  | "razorpay_order_id"
+  | "razorpay_payment_id"
+  | "razorpay_signature";
 
 export type FieldErrors = Partial<Record<ValidationField, string>>;

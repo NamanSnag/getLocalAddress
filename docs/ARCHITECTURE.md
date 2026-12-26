@@ -2,8 +2,8 @@
 
 ## Current Repository State
 
-- **Phase:** Phase 1 Day 1–3 complete (`docs/handoffs/phase1-project-setup/`, `docs/handoffs/phase1-registration/`); Day 4–5 Razorpay checkout/webhooks, Day 7 deployment, and Phase 2 operations not yet implemented.
-- **Configured Setup:** Root Firebase config (`firebase.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`, `firestore.indexes.json`, root `package.json`), `frontend/` (Next.js App Router `/`, `/register`, `/status`, `/status/[id]`, Tailwind CSS, Vitest), `functions/` (2nd-gen TypeScript Cloud Functions `health`, `createRegistration`, `getRegistrationStatus`, Vitest), `AGENTS.md`, `GEMINI.md`, `.agents/`, `docs/`, `.gitignore`.
+- **Phase:** Phase 1 Day 1–5 complete (`docs/handoffs/phase1-project-setup/`, `docs/handoffs/phase1-registration/`, `docs/handoffs/phase1-razorpay-payments/`); Day 6–7 emulator/Razorpay integration testing, App Hosting deployment, and Phase 2 operations not yet implemented.
+- **Configured Setup:** Root Firebase config (`firebase.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`, `firestore.indexes.json`, root `package.json`), `frontend/` (Next.js App Router `/`, `/register`, `/status`, `/status/[id]`, Razorpay Checkout UI, Tailwind CSS, Vitest), `functions/` (2nd-gen TypeScript Cloud Functions `health`, `createRegistration`, `getRegistrationStatus`, `createRazorpayOrder`, `verifyRazorpayPayment`, `razorpayWebhook`, Vitest), `AGENTS.md`, `GEMINI.md`, `.agents/`, `docs/`, `.gitignore`.
 
 ## Technology Stack
 
@@ -24,11 +24,11 @@ get-local-address/
 ├── frontend/                   # Next.js App Router + TypeScript + Tailwind CSS + Vitest
 │   ├── src/app/                # Layout, Tailwind CSS, landing (`/`), `/register`, `/status`, `/status/[id]`
 │   ├── src/components/         # SiteHeader, SiteFooter, RegistrationForm, StatusCard, StatusDetailClient
-│   ├── src/lib/                # firebase.ts, siteConfig.ts, mirrored registrationValidation.ts, registrationApi.ts
-│   └── tests/                  # Vitest tests (firebase, siteConfig, registrationValidation, registrationApi)
+│   ├── src/lib/                # firebase.ts, siteConfig.ts, registrationValidation.ts, registrationApi.ts, razorpayCheckout.ts
+│   └── tests/                  # Vitest tests (firebase, siteConfig, registrationValidation, registrationApi, razorpayCheckout)
 ├── functions/                  # Firebase Cloud Functions 2nd gen (TypeScript, Node 22 engine target) + Vitest
-│   ├── src/                    # index.ts (`health`, `createRegistration`, `getRegistrationStatus`), handlers, validation, types
-│   └── tests/                  # Vitest tests (health, registrationValidation, registrationHandlers)
+│   ├── src/                    # index.ts (`health`, registration & Razorpay endpoints), handlers, validation, types
+│   └── tests/                  # Vitest tests (health, registrationValidation, registrationHandlers, paymentHandlers)
 ├── firebase.json               # Functions, Firestore rules/indexes, and Emulator Suite config
 ├── .firebaserc                 # Linked Firebase project (`learner-4bc35`)
 ├── firestore.rules             # Default-deny baseline (`allow read, write: if false;`)
@@ -65,3 +65,4 @@ Per specification Section 8:
 | 2026-12-19 | Initialized Get Local Address AI workflow & baseline architecture from Technical Scope PDF | Setup | Monorepo template (`frontend/` and `functions/` not yet created) |
 | 2026-12-19 | Scaffolded Phase 1 Day 1 monorepo (`frontend/`, `functions/`, `firebase.json`, `.firebaserc`, default-deny `firestore.rules`, `health` endpoint) | `docs/handoffs/phase1-project-setup/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (6/6), and read-only review (`Approved`); live emulator JAR download pending online run |
 | 2026-12-26 | Linked Firebase project `learner-4bc35` + Web App; implemented Phase 1 Day 2–3 website (`/`, `/register`, `/status`, `/status/[id]`), mirrored validation, and `createRegistration` / `getRegistrationStatus` writing to `registrations/{registrationId}` | `docs/handoffs/phase1-registration/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (`18/18` functions, `12/12` frontend), and review (`Approved`); live emulator smoke check pending online run |
+| 2026-12-26 | Implemented Phase 1 Day 4–5 Razorpay workflow (`createRazorpayOrder`, `verifyRazorpayPayment`, raw-body `razorpayWebhook` with `processed_webhooks` + `razorpay_orders` lookup), confirmed `₹499 + 18% GST = ₹588.82` pricing, and Mumbai address activation (`Suite GLA-XXXXXXXX`) | `docs/handoffs/phase1-razorpay-payments/PLAN.md` | Verified via `typecheck`, `lint`, `build`, Vitest (`30/30` functions, `15/15` frontend), and review (`Approved`); Day 6 live emulator & Razorpay Test Mode check pending |

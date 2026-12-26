@@ -3,6 +3,7 @@ import {
   normalizeIndianPhone,
   validateRegistrationInput,
   validateStatusLookupInput,
+  validateVerifyPaymentInput,
 } from "../src/registrationValidation";
 
 describe("normalizeIndianPhone", () => {
@@ -116,5 +117,53 @@ describe("validateStatusLookupInput", () => {
       admin: true,
     });
     expect(extraField.ok).toBe(false);
+  });
+});
+
+describe("validateVerifyPaymentInput", () => {
+  const validSig = "a".repeat(64);
+
+  it("validates and normalizes a valid checkout verification payload", () => {
+    const result = validateVerifyPaymentInput({
+      registrationId: " gla-abcd2345 ",
+      statusToken: "valid_token_with_enough_length_12345",
+      razorpay_order_id: "order_12345678",
+      razorpay_payment_id: "pay_12345678",
+      razorpay_signature: validSig.toUpperCase(),
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        registrationId: "GLA-ABCD2345",
+        statusToken: "valid_token_with_enough_length_12345",
+        razorpay_order_id: "order_12345678",
+        razorpay_payment_id: "pay_12345678",
+        razorpay_signature: validSig,
+      },
+    });
+  });
+
+  it("rejects extra fields and malformed signature/IDs", () => {
+    expect(
+      validateVerifyPaymentInput({
+        registrationId: "GLA-ABCD2345",
+        statusToken: "valid_token_with_enough_length_12345",
+        razorpay_order_id: "order_12345678",
+        razorpay_payment_id: "pay_12345678",
+        razorpay_signature: validSig,
+        paymentStatus: "paid",
+      }).ok
+    ).toBe(false);
+
+    expect(
+      validateVerifyPaymentInput({
+        registrationId: "GLA-ABCD2345",
+        statusToken: "valid_token_with_enough_length_12345",
+        razorpay_order_id: "bad",
+        razorpay_payment_id: "pay_12345678",
+        razorpay_signature: "not-hex",
+      }).ok
+    ).toBe(false);
   });
 });

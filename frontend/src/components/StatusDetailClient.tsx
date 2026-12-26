@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { StatusCard } from "@/components/StatusCard";
+import { openRazorpayCheckout } from "@/lib/razorpayCheckout";
 import {
+  createRazorpayOrderRequest,
   getRegistrationStatusRequest,
   readStatusTokenFromSession,
   RegistrationApiError,
   saveStatusTokenForSession,
+  verifyRazorpayPaymentRequest,
   type SanitizedRegistrationStatus,
 } from "@/lib/registrationApi";
 import { validateStatusLookupInput } from "@/lib/registrationValidation";
@@ -26,6 +29,11 @@ export function StatusDetailClient() {
   const [error, setError] = useState<string | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [isPaying, setIsPaying] = useState<boolean>(false);
+  const [paymentFeedback, setPaymentFeedback] = useState<{
+    type: "error" | "info";
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     const resolvedToken = readStatusTokenFromSession(normalizedId);
@@ -120,6 +128,107 @@ export function StatusDetailClient() {
     }
   }
 
+  async function handleStartPayment() {
+    if (isPaying || !activeToken || !registration) {
+      return;
+    }
+
+    setIsPaying(true);
+    setPaymentFeedback(null);
+    let paymentSucceededInModal = false;
+    let paymentFailedInModal = false;
+
+    try {
+      const order = await createRazorpayOrderRequest({
+        registrationId: registration.registrationId,
+        statusToken: activeToken,
+      });
+
+      await openRazorpayCheckout({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amountPaise: order.amountPaise,
+        currency: order.currency,
+        registrationId: order.registrationId,
+        onSuccess: async (payload) => {
+          paymentSucceededInModal = true;
+          try {
+            const verified = await verifyRazorpayPaymentRequest({
+              registrationId: registration.registrationId,
+              statusToken: activeToken,
+              razorpay_order_id: payload.razorpay_order_id,
+              razorpay_payment_id: payload.razorpay_payment_id,
+              razorpay_signature: payload.razorpay_signature,
+            });
+            setRegistration(verified.registration);
+            setPaymentFeedback(null);
+          } catch (verifyErr) {
+            setPaymentFeedback({
+              type: "error",
+              message:
+                verifyErr instanceof RegistrationApiError
+                  ? verifyErr.message
+                  : "Unable to verify payment right now. Please refresh or retry.",
+            });
+          } finally {
+            setIsPaying(false);
+          }
+        },
+        onFailure: async (reason) => {
+          paymentFailedInModal = true;
+          setPaymentFeedback({ type: "error", message: reason });
+          try {
+            const refreshed = await getRegistrationStatusRequest({
+              registrationId: registration.registrationId,
+              statusToken: activeToken,
+            });
+            setRegistration(refreshed.registration);
+          } catch {
+            // Keep existing status card intact if background refresh fails.
+          }
+        },
+        onDismiss: () => {
+          if (paymentSucceededInModal) {
+            return;
+          }
+          if (!paymentFailedInModal) {
+            setPaymentFeedback({
+              type: "info",
+              message:
+                "Payment checkout was closed before completion. You can retry anytime.",
+            });
+          }
+          setIsPaying(false);
+        },
+      });
+    } catch (err) {
+      if (err instanceof RegistrationApiError && err.status === 409) {
+        try {
+          const refreshed = await getRegistrationStatusRequest({
+            registrationId: registration.registrationId,
+            statusToken: activeToken,
+          });
+          setRegistration(refreshed.registration);
+          setPaymentFeedback(null);
+          setIsPaying(false);
+          return;
+        } catch {
+          // Fall through to error banner if status refresh fails.
+        }
+      }
+      setPaymentFeedback({
+        type: "error",
+        message:
+          err instanceof RegistrationApiError
+            ? err.message
+            : err instanceof Error
+              ? err.message
+              : "Unable to start Razorpay checkout.",
+      });
+      setIsPaying(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -140,7 +249,13 @@ export function StatusDetailClient() {
           Loading registration status for {normalizedId}...
         </div>
       ) : registration ? (
-        <StatusCard registration={registration} statusToken={activeToken} />
+        <StatusCard
+          registration={registration}
+          statusToken={activeToken}
+          isPaying={isPaying}
+          paymentFeedback={paymentFeedback}
+          onStartPayment={handleStartPayment}
+        />
       ) : (
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <h1 className="text-2xl font-bold text-slate-900">

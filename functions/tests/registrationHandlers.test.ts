@@ -99,7 +99,7 @@ describe("createRegistrationHandler", () => {
     const { store, records } = createMemoryStore();
     const handler = createRegistrationHandler(() => store, {
       ALLOWED_ORIGIN: "http://localhost:3000",
-      REGISTRATION_BASE_FEE_PAISE: "99900",
+      REGISTRATION_BASE_FEE_PAISE: "49900",
       REGISTRATION_GST_PERCENT: "18",
     });
 
@@ -135,11 +135,11 @@ describe("createRegistrationHandler", () => {
     expect(stored?.addressStatus).toBe("pending_activation");
     expect(stored?.pricing).toEqual({
       currency: "INR",
-      baseAmountPaise: 99900,
+      baseAmountPaise: 49900,
       gstPercent: 18,
-      gstAmountPaise: 17982,
-      totalAmountPaise: 117882,
-      isPlaceholder: true,
+      gstAmountPaise: 8982,
+      totalAmountPaise: 58882,
+      isPlaceholder: false,
     });
 
     const sanitized = body.registration as Record<string, unknown>;
@@ -221,7 +221,7 @@ describe("createRegistrationHandler", () => {
       gstPercent: 0,
       gstAmountPaise: 0,
       totalAmountPaise: 50000,
-      isPlaceholder: true,
+      isPlaceholder: false,
     });
 
     expect(
@@ -231,11 +231,11 @@ describe("createRegistrationHandler", () => {
       })
     ).toEqual({
       currency: "INR",
-      baseAmountPaise: 99900,
+      baseAmountPaise: 49900,
       gstPercent: 18,
-      gstAmountPaise: 17982,
-      totalAmountPaise: 117882,
-      isPlaceholder: true,
+      gstAmountPaise: 8982,
+      totalAmountPaise: 58882,
+      isPlaceholder: false,
     });
   });
 

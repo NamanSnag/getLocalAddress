@@ -11,7 +11,7 @@ import {
 } from "./registrationValidation";
 
 const ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-const DEFAULT_BASE_FEE_PAISE = 99900;
+const DEFAULT_BASE_FEE_PAISE = 49900;
 const DEFAULT_GST_PERCENT = 18;
 const MAX_ID_ATTEMPTS = 3;
 
@@ -46,7 +46,7 @@ export interface RegistrationStore {
   getRegistration(registrationId: string): Promise<RegistrationRecord | null>;
 }
 
-function toIsoString(value: unknown): string | null {
+export function toIsoString(value: unknown): string | null {
   if (value instanceof Timestamp) {
     return value.toDate().toISOString();
   }
@@ -65,6 +65,44 @@ function isAlreadyExistsError(error: unknown): boolean {
   }
   const candidate = error as { code?: unknown };
   return candidate.code === 6 || candidate.code === "already-exists";
+}
+
+export function mapSnapshotToRegistrationRecord(
+  id: string,
+  data: Record<string, unknown>
+): RegistrationRecord {
+  return {
+    registrationId: String(data.registrationId ?? id),
+    fullName: String(data.fullName ?? ""),
+    email: String(data.email ?? ""),
+    phone: String(data.phone ?? ""),
+    notes: typeof data.notes === "string" ? data.notes : null,
+    statusTokenHash: String(data.statusTokenHash ?? ""),
+    registrationStatus: (data.registrationStatus ??
+      "pending_payment") as RegistrationRecord["registrationStatus"],
+    paymentStatus: (data.paymentStatus ??
+      "unpaid") as RegistrationRecord["paymentStatus"],
+    addressStatus: (data.addressStatus ??
+      "pending_activation") as RegistrationRecord["addressStatus"],
+    pricing: data.pricing as PricingSnapshot,
+    source: "web_guest",
+    createdAt: toIsoString(data.createdAt),
+    updatedAt: toIsoString(data.updatedAt),
+    razorpayOrderId:
+      typeof data.razorpayOrderId === "string" ? data.razorpayOrderId : null,
+    razorpayPaymentId:
+      typeof data.razorpayPaymentId === "string"
+        ? data.razorpayPaymentId
+        : null,
+    paymentVerifiedVia:
+      data.paymentVerifiedVia === "checkout_hmac" ||
+      data.paymentVerifiedVia === "webhook"
+        ? data.paymentVerifiedVia
+        : null,
+    paidAt: toIsoString(data.paidAt),
+    mumbaiAddress:
+      typeof data.mumbaiAddress === "string" ? data.mumbaiAddress : null,
+  };
 }
 
 export function createFirestoreRegistrationStore(): RegistrationStore {
@@ -100,30 +138,7 @@ export function createFirestoreRegistrationStore(): RegistrationStore {
       }
 
       const data = snap.data();
-      if (!data) {
-        return null;
-      }
-
-      return {
-        registrationId: String(data.registrationId ?? snap.id),
-        fullName: String(data.fullName ?? ""),
-        email: String(data.email ?? ""),
-        phone: String(data.phone ?? ""),
-        notes: typeof data.notes === "string" ? data.notes : null,
-        statusTokenHash: String(data.statusTokenHash ?? ""),
-        registrationStatus: (data.registrationStatus ??
-          "pending_payment") as RegistrationRecord["registrationStatus"],
-        paymentStatus: (data.paymentStatus ??
-          "unpaid") as RegistrationRecord["paymentStatus"],
-        addressStatus: (data.addressStatus ??
-          "pending_activation") as RegistrationRecord["addressStatus"],
-        pricing: data.pricing as PricingSnapshot,
-        source: "web_guest",
-        createdAt: toIsoString(data.createdAt),
-        updatedAt: toIsoString(data.updatedAt),
-        mumbaiAddress:
-          typeof data.mumbaiAddress === "string" ? data.mumbaiAddress : null,
-      };
+      return data ? mapSnapshotToRegistrationRecord(snap.id, data) : null;
     },
   };
 }
@@ -184,7 +199,7 @@ export function getServerPricingConfig(
     gstPercent,
     gstAmountPaise,
     totalAmountPaise: baseAmountPaise + gstAmountPaise,
-    isPlaceholder: true,
+    isPlaceholder: false,
   };
 }
 
@@ -234,6 +249,7 @@ export function toSanitizedStatus(
     addressStatus: record.addressStatus,
     pricing: record.pricing,
     mumbaiAddress: activeAddress,
+    paidAt: record.paidAt ?? null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };
@@ -247,7 +263,7 @@ function getAllowedOrigins(allowedOriginEnv?: string): string[] {
     .filter(Boolean);
 }
 
-function getHeaderValue(
+export function getHeaderValue(
   headers: HttpRequestLike["headers"],
   key: string
 ): string | undefined {
@@ -261,7 +277,7 @@ function getHeaderValue(
   return direct;
 }
 
-function applyCors(
+export function applyCors(
   req: HttpRequestLike,
   res: HttpResponseLike,
   allowedOriginEnv?: string
@@ -289,7 +305,9 @@ function applyCors(
   return false;
 }
 
-function parseRequestBody(body: unknown): { ok: true; value: unknown } | { ok: false } {
+export function parseRequestBody(
+  body: unknown
+): { ok: true; value: unknown } | { ok: false } {
   if (typeof body === "string") {
     try {
       return { ok: true, value: JSON.parse(body) };

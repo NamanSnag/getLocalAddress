@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   formatInrFromPaise,
-  getPlaceholderPricing,
+  getRegistrationPricing,
   SITE_CONFIG,
 } from "@/lib/siteConfig";
 
@@ -16,7 +16,7 @@ const STEPS = [
     step: "2",
     title: "Complete Payment Verification",
     description:
-      "Pay the registration fee via Razorpay (coming next in Phase 1) with server-side signature verification.",
+      "Pay the registration fee securely via Razorpay with server-side HMAC signature and webhook verification.",
   },
   {
     step: "3",
@@ -27,7 +27,7 @@ const STEPS = [
 ] as const;
 
 export default function HomePage() {
-  const pricing = getPlaceholderPricing();
+  const pricing = getRegistrationPricing();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
@@ -98,8 +98,8 @@ export default function HomePage() {
             >
               Registration Fee
             </h2>
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900">
-              Provisional Placeholder
+            <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-900">
+              One-Time Setup
             </span>
           </div>
           <dl className="mt-4 space-y-2 text-sm text-slate-700">
@@ -116,13 +116,12 @@ export default function HomePage() {
               </dd>
             </div>
             <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-              <dt>Estimated Total</dt>
+              <dt>Total Payable</dt>
               <dd>{formatInrFromPaise(pricing.totalAmountPaise)}</dd>
             </div>
           </dl>
           <p className="mt-3 text-xs text-slate-500">
-            Final pricing and GST rules are confirmed before Razorpay checkout is
-            enabled.
+            Amount is enforced server-side when creating your Razorpay order.
           </p>
         </div>
 

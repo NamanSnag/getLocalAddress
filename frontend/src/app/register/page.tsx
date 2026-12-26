@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import {
   formatInrFromPaise,
-  getPlaceholderPricing,
+  getRegistrationPricing,
   SITE_CONFIG,
 } from "@/lib/siteConfig";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-  const pricing = getPlaceholderPricing();
+  const pricing = getRegistrationPricing();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
@@ -39,8 +39,8 @@ export default function RegisterPage() {
               <h2 className="text-lg font-bold text-slate-900">
                 Fee Summary
               </h2>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-                Placeholder
+              <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-900">
+                INR + GST
               </span>
             </div>
             <dl className="mt-4 space-y-2 text-sm text-slate-700">
@@ -57,12 +57,13 @@ export default function RegisterPage() {
                 </dd>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-                <dt>Estimated Total</dt>
+                <dt>Total Payable</dt>
                 <dd>{formatInrFromPaise(pricing.totalAmountPaise)}</dd>
               </div>
             </dl>
             <p className="mt-3 text-xs text-slate-500">
-              Final amount is enforced server-side before Razorpay checkout.
+              Final amount is enforced server-side when creating your Razorpay
+              order.
             </p>
           </div>
 

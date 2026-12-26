@@ -1,6 +1,11 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { onRequest } from "firebase-functions/v2/https";
 import {
+  createRazorpayOrderHandler,
+  razorpayWebhookHandler,
+  verifyRazorpayPaymentHandler,
+} from "./paymentHandlers";
+import {
   createRegistrationHandler,
   getRegistrationStatusHandler,
 } from "./registrationHandlers";
@@ -37,3 +42,6 @@ export function healthHandler(req: HealthRequest, res: HealthResponse): void {
 export const health = onRequest(healthHandler);
 export const createRegistration = onRequest(createRegistrationHandler());
 export const getRegistrationStatus = onRequest(getRegistrationStatusHandler());
+export const createRazorpayOrder = onRequest(createRazorpayOrderHandler());
+export const verifyRazorpayPayment = onRequest(verifyRazorpayPaymentHandler());
+export const razorpayWebhook = onRequest(razorpayWebhookHandler());
