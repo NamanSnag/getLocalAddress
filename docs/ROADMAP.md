@@ -1,8 +1,8 @@
 # Get Local Address — Roadmap & Progress
 
 ## Current Phase
-- **Phase 1 — Day 6: Integration Testing & Bug Fixing** — *Done* (awaiting Step 9 final sign-off)
-- **Next Milestone:** Plan Phase 1 Day 7 (`Production Deployment & Final Testing` — Blaze billing check, `apphosting.yaml`, Cloud Functions + App Hosting deploy, Razorpay Test/Live credentials, custom domain/DNS).
+- **Phase 2A — Admin Authentication & Customer Dashboard** — *Done* (awaiting Step 9 final sign-off)
+- **Next Milestones:** Plan Phase 1 Day 7 (`Production Deployment & Final Testing` — Blaze billing check, `apphosting.yaml`, Cloud Functions + App Hosting deploy, Razorpay Test/Live credentials, custom domain/DNS) and/or Phase 2B (`Parcel Intake & Storage Management`).
 
 ## Phase 1 — Initial Product Launch (Target: 7 Working Days)
 
@@ -21,7 +21,7 @@
 
 | Feature Domain | Status | Handoff / Notes |
 | :--- | :--- | :--- |
-| Admin Dashboard & Firebase Auth | Not started | Admin login/roles, customer list/details, status overview |
+| Admin Dashboard & Firebase Auth | Done | `docs/handoffs/phase2-admin-dashboard/` — Firebase Auth (`admin: true` claim + `verifyIdToken(..., true)`), `setAdminClaim` CLI (`revokeRefreshTokens`), `/admin/login`, `/admin`, `/admin/customers/[id]`, `adminListCustomers`/`adminGetCustomer`/`adminUpdateRegistrationStatus`, `admin_audit_logs`, suspended-address immunity (`84/84` tests passing) |
 | Parcel Intake & Storage Management | Not started | Receive parcels, assign to users, status tracking, storage duration, pickup/delivery |
 | WhatsApp Business Notifications | Not started | API setup, template approval (external dependency), automated parcel/delivery alerts |
 
@@ -34,3 +34,4 @@
 - **2026-12-26 — Phase 1 Day 2–3 (`phase1-registration`)**: Linked Firebase project `learner-4bc35` + Web App (`Get Local Address Web`) and wrote [FIREBASE_SETUP.md](FIREBASE_SETUP.md); implemented responsive Next.js routes (`/`, `/register`, `/status`, `/status/[id]`), mirrored validation, and `createRegistration` / `getRegistrationStatus` Cloud Functions with SHA-256 `statusTokenHash` + `timingSafeEqual` and sanitized responses. Verified `typecheck`, `lint`, `build`, and 30/30 unit tests; review `Approved`.
 - **2026-12-26 — Phase 1 Day 4–5 (`phase1-razorpay-payments`)**: Updated pricing to `₹499 + 18% GST = ₹588.82`; implemented `createRazorpayOrder`, `verifyRazorpayPayment`, raw-body idempotent `razorpayWebhook` (`processed_webhooks`, `razorpay_orders`), Mumbai address activation (`Suite GLA-XXXXXXXX`), and frontend Checkout/Copy UI. Verified `typecheck`, `lint`, `build`, and 45/45 unit tests; review `Approved`.
 - **2026-12-26 — Phase 1 Day 6 (`phase1-integration-testing`)**: Added `npm run test:emulator` (`firebase.test.json` on `127.0.0.1:8189`, `@firebase/rules-unit-testing` fail-closed `firestore.rules` checks, real Admin SDK store/transaction tests) and React DOM integration tests (`RegistrationForm.test.tsx`, `StatusCardAndDetail.test.tsx`). Verified `typecheck`, `lint`, `build`, and `58/58` automated tests passing; review `Approved`.
+- **2026-12-27 — Phase 2A (`phase2-admin-dashboard`)**: Implemented server-verified Firebase Auth admin gating (`admin: true` custom claim + `verifyIdToken(token, true)`), local `setAdminClaim` CLI (with `revokeRefreshTokens` on `--revoke`), `adminListCustomers`/`adminGetCustomer`/`adminUpdateRegistrationStatus`, `admin_audit_logs`, composite `firestore.indexes.json`, checkout-replay/webhook suspension immunity, Auth Emulator (`9199`) test suite, and Next.js `/admin/login`, `/admin`, `/admin/customers/[id]` + suspended `StatusCard` UI. Verified `typecheck`, `lint`, `build`, and `84/84` automated tests passing (`44` backend unit, `33` frontend unit/DOM, `7` Auth+Firestore Emulator & rules); review `Approved`.

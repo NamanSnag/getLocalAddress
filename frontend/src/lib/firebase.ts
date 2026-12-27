@@ -1,4 +1,9 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import {
+  connectAuthEmulator,
+  getAuth,
+  type Auth,
+} from "firebase/auth";
 
 export interface PublicFirebaseConfig {
   apiKey: string;
@@ -14,6 +19,8 @@ export interface PublicFirebaseEnv {
   NEXT_PUBLIC_FIREBASE_APP_ID?: string;
   NEXT_PUBLIC_USE_FIREBASE_EMULATOR?: string;
 }
+
+const connectedAuthEmulators = new WeakSet<Auth>();
 
 function readPublicFirebaseEnv(): PublicFirebaseEnv {
   return {
@@ -79,4 +86,26 @@ export function getFirebaseApp(
   }
 
   return initializeApp(config);
+}
+
+/**
+ * Returns the Firebase Auth client, connecting to the local Auth Emulator once when enabled.
+ */
+export function getFirebaseAuth(
+  env: PublicFirebaseEnv = readPublicFirebaseEnv()
+): Auth | null {
+  const app = getFirebaseApp(env);
+  if (!app) {
+    return null;
+  }
+
+  const auth = getAuth(app);
+  if (isFirebaseEmulatorEnabled(env) && !connectedAuthEmulators.has(auth)) {
+    connectedAuthEmulators.add(auth);
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", {
+      disableWarnings: true,
+    });
+  }
+
+  return auth;
 }

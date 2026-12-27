@@ -31,6 +31,9 @@ export function SiteFooter() {
             <Link href="/status" className="underline hover:text-slate-900">
               Check Status
             </Link>
+            <Link href="/admin" className="underline hover:text-slate-900">
+              Admin
+            </Link>
           </div>
         </div>
       </div>

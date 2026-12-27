@@ -287,4 +287,32 @@ describe("StatusDetailClient & StatusCard", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Copy failed");
     });
   });
+
+  it("renders dedicated suspended notice instead of payment prompt when paid registration is suspended", () => {
+    render(
+      <StatusCard
+        registration={makeRegistration({
+          registrationStatus: "paid",
+          paymentStatus: "paid",
+          addressStatus: "suspended",
+          mumbaiAddress: null,
+        })}
+        statusToken="tok_1234567890"
+        onStartPayment={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByText(/Mumbai Delivery Address Suspended/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Suspended — please contact support/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Complete Payment to Activate Mumbai Address/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Pay ₹/i })
+    ).not.toBeInTheDocument();
+  });
 });

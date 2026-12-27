@@ -120,8 +120,8 @@ function createMemoryPaymentStore(initial?: Partial<RegistrationRecord>) {
         throw new OrderMismatchError();
       }
       if (
-        existing.paymentStatus === "paid" &&
-        existing.addressStatus === "active"
+        existing.paymentStatus === "paid" ||
+        existing.registrationStatus === "paid"
       ) {
         return existing;
       }
@@ -188,11 +188,15 @@ function createMemoryPaymentStore(initial?: Partial<RegistrationRecord>) {
       }
 
       if (
-        existing.paymentStatus === "paid" &&
-        existing.addressStatus === "active"
+        existing.paymentStatus === "paid" ||
+        existing.registrationStatus === "paid"
       ) {
-        processedWebhooks.set(eventId, "already_active");
-        return { duplicate: false, outcome: "already_active" };
+        const outcome =
+          existing.addressStatus === "suspended"
+            ? "ignored_already_paid"
+            : "already_active";
+        processedWebhooks.set(eventId, outcome);
+        return { duplicate: false, outcome };
       }
 
       existing.registrationStatus = "paid";
@@ -425,6 +429,48 @@ describe("verifyRazorpayPaymentHandler", () => {
       wrongOrderRes.res
     );
     expect(wrongOrderRes.getStatus()).toBe(400);
+  });
+
+  it("preserves addressStatus 'suspended' when a customer replays verifyRazorpayPayment", async () => {
+    const { store, rawToken, registrations } = createMemoryPaymentStore({
+      registrationStatus: "paid",
+      paymentStatus: "paid",
+      addressStatus: "suspended",
+      razorpayOrderId: "order_test_001",
+      razorpayPaymentId: "pay_test_001",
+      paymentVerifiedVia: "checkout_hmac",
+      paidAt: "2026-12-26T18:00:00.000Z",
+      mumbaiAddress: null,
+    });
+    const handler = verifyRazorpayPaymentHandler(() => store, TEST_ENV);
+    const res = createMockRes();
+
+    await handler(
+      {
+        method: "POST",
+        body: {
+          registrationId: "GLA-ABCD2345",
+          statusToken: rawToken,
+          razorpay_order_id: "order_test_001",
+          razorpay_payment_id: "pay_test_001",
+          razorpay_signature: signCheckout(
+            "order_test_001",
+            "pay_test_001",
+            TEST_ENV.RAZORPAY_KEY_SECRET
+          ),
+        },
+      },
+      res.res
+    );
+
+    expect(res.getStatus()).toBe(200);
+    const dto = (res.getBody() as { registration: Record<string, unknown> })
+      .registration;
+    expect(dto.paymentStatus).toBe("paid");
+    expect(dto.addressStatus).toBe("suspended");
+    expect(dto.mumbaiAddress).toBeNull();
+    expect(registrations.get("GLA-ABCD2345")?.addressStatus).toBe("suspended");
+    expect(registrations.get("GLA-ABCD2345")?.mumbaiAddress).toBeNull();
   });
 });
 
@@ -714,6 +760,56 @@ describe("razorpayWebhookHandler", () => {
     expect(registrations.get("GLA-ABCD2345")?.addressStatus).toBe(
       "pending_activation"
     );
+  });
+
+  it("preserves addressStatus 'suspended' when delayed order.paid webhook arrives after suspension", async () => {
+    const { store, registrations } = createMemoryPaymentStore({
+      registrationStatus: "paid",
+      paymentStatus: "paid",
+      addressStatus: "suspended",
+      razorpayOrderId: "order_suspended_001",
+      razorpayPaymentId: "pay_suspended_001",
+      paymentVerifiedVia: "checkout_hmac",
+      paidAt: "2026-12-26T18:00:00.000Z",
+      mumbaiAddress: null,
+    });
+    const handler = razorpayWebhookHandler(() => store, TEST_ENV);
+
+    const body = Buffer.from(
+      JSON.stringify({
+        event: "order.paid",
+        payload: {
+          order: {
+            entity: {
+              id: "order_suspended_001",
+              amount_paid: 58882,
+              currency: "INR",
+            },
+          },
+        },
+      }),
+      "utf8"
+    );
+    const res = createMockRes();
+    await handler(
+      {
+        method: "POST",
+        headers: {
+          "x-razorpay-signature": signWebhook(
+            body,
+            TEST_ENV.RAZORPAY_WEBHOOK_SECRET
+          ),
+          "x-razorpay-event-id": "evt_delayed_suspended_001",
+        },
+        rawBody: body,
+      },
+      res.res
+    );
+
+    expect(res.getStatus()).toBe(200);
+    expect(res.getBody()).toEqual({ status: "ignored_already_paid" });
+    expect(registrations.get("GLA-ABCD2345")?.addressStatus).toBe("suspended");
+    expect(registrations.get("GLA-ABCD2345")?.mumbaiAddress).toBeNull();
   });
 });
 

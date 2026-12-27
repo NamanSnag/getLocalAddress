@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getFirebaseApp,
+  getFirebaseAuth,
   getPublicFirebaseConfig,
   isFirebaseEmulatorEnabled,
 } from "../src/lib/firebase";
@@ -48,8 +49,9 @@ describe("isFirebaseEmulatorEnabled", () => {
   });
 });
 
-describe("getFirebaseApp", () => {
+describe("getFirebaseApp & getFirebaseAuth", () => {
   it("returns null safely when public Firebase config is missing", () => {
     expect(getFirebaseApp({})).toBeNull();
+    expect(getFirebaseAuth({})).toBeNull();
   });
 });

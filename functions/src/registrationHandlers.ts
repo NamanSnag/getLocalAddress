@@ -82,8 +82,10 @@ export function mapSnapshotToRegistrationRecord(
       "pending_payment") as RegistrationRecord["registrationStatus"],
     paymentStatus: (data.paymentStatus ??
       "unpaid") as RegistrationRecord["paymentStatus"],
-    addressStatus: (data.addressStatus ??
-      "pending_activation") as RegistrationRecord["addressStatus"],
+    addressStatus: (data.addressStatus === "active" ||
+    data.addressStatus === "suspended"
+      ? data.addressStatus
+      : "pending_activation") as RegistrationRecord["addressStatus"],
     pricing: data.pricing as PricingSnapshot,
     source: "web_guest",
     createdAt: toIsoString(data.createdAt),
@@ -96,7 +98,8 @@ export function mapSnapshotToRegistrationRecord(
         : null,
     paymentVerifiedVia:
       data.paymentVerifiedVia === "checkout_hmac" ||
-      data.paymentVerifiedVia === "webhook"
+      data.paymentVerifiedVia === "webhook" ||
+      data.paymentVerifiedVia === "manual_admin"
         ? data.paymentVerifiedVia
         : null,
     paidAt: toIsoString(data.paidAt),
@@ -290,7 +293,7 @@ export function applyCors(
     res.setHeader?.("Access-Control-Allow-Origin", requestOrigin);
   }
   res.setHeader?.("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader?.("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader?.("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") {
     const preflightRes = res.status(204);

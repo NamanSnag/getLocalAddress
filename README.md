@@ -5,7 +5,7 @@ Customer registration, Razorpay payment verification, Mumbai local address assig
 ## Monorepo Layout
 
 - `frontend/` — **Next.js (App Router) + TypeScript + Tailwind CSS + Vitest** web application (target host: Firebase App Hosting)
-- `functions/` — **Firebase Cloud Functions (2nd gen TypeScript, Node 22 engine target) + Vitest** backend endpoints (`health`, `createRegistration`, `getRegistrationStatus`, `createRazorpayOrder`, `verifyRazorpayPayment`, `razorpayWebhook`)
+- `functions/` — **Firebase Cloud Functions (2nd gen TypeScript, Node 22 engine target) + Vitest** backend endpoints (`health`, `createRegistration`, `getRegistrationStatus`, `createRazorpayOrder`, `verifyRazorpayPayment`, `razorpayWebhook`, `adminListCustomers`, `adminGetCustomer`, `adminUpdateRegistrationStatus`) and local `set-admin-claim` CLI script
 - `firebase.json`, `firebase.test.json`, `.firebaserc`, `firestore.rules`, `firestore.indexes.json` — Firebase config (linked to `learner-4bc35`), fail-closed Firestore rules, and emulator/test ports
 - `docs/` — Project & AI workflow documentation:
   - [Product Scope & Dependencies](docs/PRODUCT.md)
@@ -26,7 +26,7 @@ Customer registration, Razorpay payment verification, Mumbai local address assig
    - `npm run lint`
    - `npm run build`
    - `npm test`
-   - `npm run test:emulator` (runs live Firestore Emulator store, transaction, and `firestore.rules` integration tests; requires Java)
+   - `npm run test:emulator` (runs live Auth + Firestore Emulator store, transaction, claim revocation, and `firestore.rules` integration tests; requires Java)
 3. Start local Firebase Emulators:
    - `npm run emulators`
 4. Confirm pending Day 7 / production inputs listed in [docs/PRODUCT.md](docs/PRODUCT.md) (Razorpay live/test keys, custom domain/DNS, Blaze billing) before deployment.

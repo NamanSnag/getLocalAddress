@@ -11,7 +11,7 @@
 - **Milestones & progress**: [docs/ROADMAP.md](docs/ROADMAP.md)
 - **Multi-agent workflow & handoffs**: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 
-*Current state:* Phase 1 Day 1–6 foundation (`frontend/` landing/register/status pages + Razorpay checkout UI + React DOM tests, `functions/` `health`/`createRegistration`/`getRegistrationStatus`/`createRazorpayOrder`/`verifyRazorpayPayment`/`razorpayWebhook` + Firestore Emulator/rules tests, `firebase.json`, `firebase.test.json`, `.firebaserc` linked to `learner-4bc35`, fail-closed `firestore.rules`) is implemented and verified; Day 7 production deployment and Phase 2 operations are not implemented yet. Never invent files, Firebase rules, environment secrets, or deployed URLs that do not exist in the repository.
+*Current state:* Phase 1 Day 1–6 foundation and Phase 2A Admin Auth & Customer Dashboard (`frontend/` landing/register/status pages + Razorpay checkout UI + `/admin/login`, `/admin`, `/admin/customers/[id]` + React DOM tests, `functions/` `health`/`createRegistration`/`getRegistrationStatus`/`createRazorpayOrder`/`verifyRazorpayPayment`/`razorpayWebhook`/`adminListCustomers`/`adminGetCustomer`/`adminUpdateRegistrationStatus` + local `setAdminClaim` CLI + Auth/Firestore Emulator/rules tests, `firebase.json`, `firebase.test.json`, `.firebaserc` linked to `learner-4bc35`, composite `firestore.indexes.json`, fail-closed `firestore.rules`) are implemented and verified; Day 7 production deployment and Phase 2B/2C operations are not implemented yet. Never invent files, Firebase rules, environment secrets, or deployed URLs that do not exist in the repository.
 
 ## 2. Core Coding Principles (Karpathy-Inspired)
 

@@ -1,7 +1,10 @@
 export type RegistrationStatus = "pending_payment" | "paid";
 export type PaymentStatus = "unpaid" | "failed" | "paid";
-export type AddressStatus = "pending_activation" | "active";
-export type PaymentVerificationSource = "checkout_hmac" | "webhook";
+export type AddressStatus = "pending_activation" | "active" | "suspended";
+export type PaymentVerificationSource =
+  | "checkout_hmac"
+  | "webhook"
+  | "manual_admin";
 
 export interface RegistrationInput {
   fullName: string;

@@ -1,6 +1,11 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { onRequest } from "firebase-functions/v2/https";
 import {
+  adminGetCustomerHandler,
+  adminListCustomersHandler,
+  adminUpdateRegistrationStatusHandler,
+} from "./adminHandlers";
+import {
   createRazorpayOrderHandler,
   razorpayWebhookHandler,
   verifyRazorpayPaymentHandler,
@@ -45,3 +50,8 @@ export const getRegistrationStatus = onRequest(getRegistrationStatusHandler());
 export const createRazorpayOrder = onRequest(createRazorpayOrderHandler());
 export const verifyRazorpayPayment = onRequest(verifyRazorpayPaymentHandler());
 export const razorpayWebhook = onRequest(razorpayWebhookHandler());
+export const adminListCustomers = onRequest(adminListCustomersHandler());
+export const adminGetCustomer = onRequest(adminGetCustomerHandler());
+export const adminUpdateRegistrationStatus = onRequest(
+  adminUpdateRegistrationStatusHandler()
+);

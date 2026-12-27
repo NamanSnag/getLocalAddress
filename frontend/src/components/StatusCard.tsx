@@ -81,6 +81,9 @@ export function StatusCard({
     registration.paymentStatus === "paid" &&
     registration.addressStatus === "active" &&
     Boolean(registration.mumbaiAddress);
+  const isPaidAndSuspended =
+    registration.paymentStatus === "paid" &&
+    registration.addressStatus === "suspended";
 
   return (
     <section
@@ -164,6 +167,20 @@ export function StatusCard({
           <p className="text-xs text-emerald-900">
             Use this exact suite code and Mumbai address when placing orders for
             receiving at the hub.
+          </p>
+        </div>
+      ) : isPaidAndSuspended ? (
+        <div
+          role="status"
+          className="space-y-2 rounded-xl border border-rose-300 bg-rose-50 p-5"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-rose-800">
+            Mumbai Delivery Address Suspended
+          </p>
+          <p className="text-sm text-rose-950">
+            Your registration payment is complete, but your Mumbai delivery
+            address is temporarily suspended. Please contact support for
+            assistance.
           </p>
         </div>
       ) : (
@@ -255,7 +272,9 @@ export function StatusCard({
           </dt>
           <dd className="mt-1 font-medium text-slate-900">
             {registration.mumbaiAddress ??
-              "Pending server-verified payment activation"}
+              (isPaidAndSuspended
+                ? "Suspended — please contact support"
+                : "Pending server-verified payment activation")}
           </dd>
         </div>
       </dl>

@@ -242,8 +242,8 @@ export function createFirestorePaymentStore(): PaymentStore {
         }
 
         if (
-          existing.paymentStatus === "paid" &&
-          existing.addressStatus === "active"
+          existing.paymentStatus === "paid" ||
+          existing.registrationStatus === "paid"
         ) {
           return existing;
         }
@@ -372,11 +372,15 @@ export function createFirestorePaymentStore(): PaymentStore {
         }
 
         if (
-          record.paymentStatus === "paid" &&
-          record.addressStatus === "active"
+          record.paymentStatus === "paid" ||
+          record.registrationStatus === "paid"
         ) {
-          writeLedger("already_active", registrationId);
-          return { duplicate: false, outcome: "already_active" };
+          const outcome =
+            record.addressStatus === "suspended"
+              ? "ignored_already_paid"
+              : "already_active";
+          writeLedger(outcome, registrationId);
+          return { duplicate: false, outcome };
         }
 
         tx.update(regRef, {

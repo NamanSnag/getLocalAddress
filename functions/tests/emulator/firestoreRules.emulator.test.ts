@@ -20,6 +20,7 @@ const COLLECTIONS = [
   "registrations",
   "razorpay_orders",
   "processed_webhooks",
+  "admin_audit_logs",
 ] as const;
 
 let testEnv: RulesTestEnvironment;
@@ -73,6 +74,10 @@ describe("firestore.rules fail-closed isolation", () => {
         eventId: "evt_seed_1",
         outcome: "activated",
       });
+      await setDoc(doc(db, "admin_audit_logs", "log_seed_1"), {
+        logId: "log_seed_1",
+        registrationId: "GLA-SEED1234",
+      });
     });
   });
 
@@ -82,13 +87,15 @@ describe("firestore.rules fail-closed isolation", () => {
     }
   });
 
+  const docIds: Record<(typeof COLLECTIONS)[number], string> = {
+    registrations: "GLA-SEED1234",
+    razorpay_orders: "order_seed_1",
+    processed_webhooks: "evt_seed_1",
+    admin_audit_logs: "log_seed_1",
+  };
+
   it("denies all unauthenticated reads, queries, creates, updates, and deletes", async () => {
     const db = testEnv.unauthenticatedContext().firestore();
-    const docIds: Record<(typeof COLLECTIONS)[number], string> = {
-      registrations: "GLA-SEED1234",
-      razorpay_orders: "order_seed_1",
-      processed_webhooks: "evt_seed_1",
-    };
 
     for (const col of COLLECTIONS) {
       const existingRef = doc(db, col, docIds[col]);
@@ -102,23 +109,23 @@ describe("firestore.rules fail-closed isolation", () => {
     }
   });
 
-  it("denies all authenticated non-admin reads, queries, creates, updates, and deletes", async () => {
-    const db = testEnv.authenticatedContext("user_123").firestore();
-    const docIds: Record<(typeof COLLECTIONS)[number], string> = {
-      registrations: "GLA-SEED1234",
-      razorpay_orders: "order_seed_1",
-      processed_webhooks: "evt_seed_1",
-    };
+  it("denies all authenticated non-admin and even admin-claim client SDK reads and writes", async () => {
+    const regularDb = testEnv.authenticatedContext("user_123").firestore();
+    const adminClientDb = testEnv
+      .authenticatedContext("admin_123", { admin: true })
+      .firestore();
 
-    for (const col of COLLECTIONS) {
-      const existingRef = doc(db, col, docIds[col]);
-      const newRef = doc(db, col, "auth_new_doc_attempt");
+    for (const db of [regularDb, adminClientDb]) {
+      for (const col of COLLECTIONS) {
+        const existingRef = doc(db, col, docIds[col]);
+        const newRef = doc(db, col, "auth_new_doc_attempt");
 
-      await assertFails(getDoc(existingRef));
-      await assertFails(getDocs(collection(db, col)));
-      await assertFails(setDoc(newRef, { tampered: true }));
-      await assertFails(updateDoc(existingRef, { tampered: true }));
-      await assertFails(deleteDoc(existingRef));
+        await assertFails(getDoc(existingRef));
+        await assertFails(getDocs(collection(db, col)));
+        await assertFails(setDoc(newRef, { tampered: true }));
+        await assertFails(updateDoc(existingRef, { tampered: true }));
+        await assertFails(deleteDoc(existingRef));
+      }
     }
   });
 });
